@@ -1,96 +1,376 @@
 version: 2.1
 
 parameters:
-  run_deploy_workflow:
-    type: boolean
-    default: false
+  greeting:
+    type: string
+    default: hello
 
+# DOC-424: print every pipeline value Server supports, per event type.
 jobs:
-  build:
-    docker:
-      - image: cimg/base:current
-    steps:
-      - checkout
-      - run:
-          name: Build application
-          command: echo "Building application..."
-
-  lint:
-    docker:
-      - image: cimg/base:current
-    steps:
-      - checkout
-      - run:
-          name: Run linter
-          command: echo "Running linter checks..."
-
-  test:
-    docker:
-      - image: cimg/base:current
-    steps:
-      - checkout
-      - run:
-          name: Run tests
-          command: echo "Running test suite..."
-      - run: circleci tests run --help
-
-  deploy:
-    docker:
-      - image: cimg/base:current
-    steps:
-      - checkout
-      - run:
-          name: Deploy application
-          command: echo "Deploying to production..."
-
-  cleanup:
+  print-values:
     docker:
       - image: cimg/base:current
     steps:
       - run:
-          name: Cleanup resources
-          command: echo "Cleaning up resources..."
-
-  notify-failure:
+          name: Print pipeline values
+          command: |
+            cat \<<'PV_EOF'
+            @@pipeline.id@@ << pipeline.id >>
+            @@pipeline.number@@ << pipeline.number >>
+            @@pipeline.definition.id@@ << pipeline.definition.id >>
+            @@pipeline.project.git_url@@ << pipeline.project.git_url >>
+            @@pipeline.project.type@@ << pipeline.project.type >>
+            @@pipeline.project.slug@@ << pipeline.project.slug >>
+            @@pipeline.name@@ << pipeline.name >>
+            @@pipeline.integration_source@@ << pipeline.integration_source >>
+            @@pipeline.git.tag@@ << pipeline.git.tag >>
+            @@pipeline.git.branch@@ << pipeline.git.branch >>
+            @@pipeline.git.branch.is_default@@ << pipeline.git.branch.is_default >>
+            @@pipeline.git.revision@@ << pipeline.git.revision >>
+            @@pipeline.git.repo_url@@ << pipeline.git.repo_url >>
+            @@pipeline.git.repo_owner@@ << pipeline.git.repo_owner >>
+            @@pipeline.git.repo_name@@ << pipeline.git.repo_name >>
+            @@pipeline.git.repo_id@@ << pipeline.git.repo_id >>
+            @@pipeline.git.commit.url@@ << pipeline.git.commit.url >>
+            @@pipeline.git.commit.subject@@ << pipeline.git.commit.subject >>
+            @@pipeline.git.commit.body@@ << pipeline.git.commit.body >>
+            @@pipeline.git.commit.author_name@@ << pipeline.git.commit.author_name >>
+            @@pipeline.git.commit.author_email@@ << pipeline.git.commit.author_email >>
+            @@pipeline.git.commit.author_login@@ << pipeline.git.commit.author_login >>
+            @@pipeline.git.commit.author_provider_id@@ << pipeline.git.commit.author_provider_id >>
+            @@pipeline.git.commit.author_date@@ << pipeline.git.commit.author_date >>
+            @@pipeline.git.commit.committer_name@@ << pipeline.git.commit.committer_name >>
+            @@pipeline.git.commit.committer_email@@ << pipeline.git.commit.committer_email >>
+            @@pipeline.git.commit.committer_login@@ << pipeline.git.commit.committer_login >>
+            @@pipeline.git.commit.committer_provider_id@@ << pipeline.git.commit.committer_provider_id >>
+            @@pipeline.git.commit.committer_date@@ << pipeline.git.commit.committer_date >>
+            @@pipeline.git.base_revision@@ << pipeline.git.base_revision >>
+            @@pipeline.vcs.origin_repository_id@@ << pipeline.vcs.origin_repository_id >>
+            @@pipeline.vcs.origin_repository_url@@ << pipeline.vcs.origin_repository_url >>
+            @@pipeline.vcs.repository_url@@ << pipeline.vcs.repository_url >>
+            @@pipeline.vcs.revision@@ << pipeline.vcs.revision >>
+            @@pipeline.vcs.target_repository_id@@ << pipeline.vcs.target_repository_id >>
+            @@pipeline.vcs.target_repository_url@@ << pipeline.vcs.target_repository_url >>
+            @@pipeline.vcs.type@@ << pipeline.vcs.type >>
+            @@pipeline.config.repository.name@@ << pipeline.config.repository.name >>
+            @@pipeline.config.repository.url@@ << pipeline.config.repository.url >>
+            @@pipeline.config.file_path@@ << pipeline.config.file_path >>
+            @@pipeline.config.ref@@ << pipeline.config.ref >>
+            @@pipeline.config.sha@@ << pipeline.config.sha >>
+            @@pipeline.config.file_type@@ << pipeline.config.file_type >>
+            @@pipeline.trigger.received_at@@ << pipeline.trigger.received_at >>
+            @@pipeline.trigger.id@@ << pipeline.trigger.id >>
+            @@pipeline.trigger.type@@ << pipeline.trigger.type >>
+            @@pipeline.trigger_source@@ << pipeline.trigger_source >>
+            @@pipeline.schedule.name@@ << pipeline.schedule.name >>
+            @@pipeline.schedule.id@@ << pipeline.schedule.id >>
+            @@pipeline.event.name@@ << pipeline.event.name >>
+            @@pipeline.event.action@@ << pipeline.event.action >>
+            @@pipeline.event.pull_request.base.ref@@ << pipeline.event.pull_request.base.ref >>
+            @@pipeline.event.context.stack.position@@ << pipeline.event.context.stack.position >>
+            @@pipeline.event.context.stack.size@@ << pipeline.event.context.stack.size >>
+            @@pipeline.event.context.stack.base.ref@@ << pipeline.event.context.stack.base.ref >>
+            @@pipeline.event.provider_actor_id@@ << pipeline.event.provider_actor_id >>
+            @@pipeline.event.provider_login@@ << pipeline.event.provider_login >>
+            @@pipeline.event.github.after@@ << pipeline.event.github.after >>
+            @@pipeline.event.github.head_commit.url@@ << pipeline.event.github.head_commit.url >>
+            @@pipeline.event.github.ref@@ << pipeline.event.github.ref >>
+            @@pipeline.event.context.github.pr_url@@ << pipeline.event.context.github.pr_url >>
+            @@pipeline.event.context.github.sha@@ << pipeline.event.context.github.sha >>
+            @@pipeline.event.github.pull_request.base.ref@@ << pipeline.event.github.pull_request.base.ref >>
+            @@pipeline.event.github.pull_request.base.sha@@ << pipeline.event.github.pull_request.base.sha >>
+            @@pipeline.event.github.pull_request.head.ref@@ << pipeline.event.github.pull_request.head.ref >>
+            @@pipeline.event.github.pull_request.head.sha@@ << pipeline.event.github.pull_request.head.sha >>
+            @@pipeline.event.github.pull_request.draft@@ << pipeline.event.github.pull_request.draft >>
+            @@pipeline.event.github.pull_request.title@@ << pipeline.event.github.pull_request.title >>
+            @@pipeline.event.github.pull_request.number@@ << pipeline.event.github.pull_request.number >>
+            @@pipeline.event.github.pull_request.merged@@ << pipeline.event.github.pull_request.merged >>
+            @@pipeline.event.github.pull_request.url@@ << pipeline.event.github.pull_request.url >>
+            @@pipeline.event.github.label.name@@ << pipeline.event.github.label.name >>
+            @@pipeline.event.github.comment.body@@ << pipeline.event.github.comment.body >>
+            @@pipeline.event.github.sender.type@@ << pipeline.event.github.sender.type >>
+            @@pipeline.event.github.sender.avatar_url@@ << pipeline.event.github.sender.avatar_url >>
+            @@pipeline.event.github.sender.login@@ << pipeline.event.github.sender.login >>
+            @@pipeline.event.github.repository.name@@ << pipeline.event.github.repository.name >>
+            @@pipeline.event.github.repository.owner.login@@ << pipeline.event.github.repository.owner.login >>
+            @@pipeline.event.github.repository.url@@ << pipeline.event.github.repository.url >>
+            @@pipeline.trigger_parameters.webhook.body@@ << pipeline.trigger_parameters.webhook.body >>
+            @@pipeline.trigger_parameters.circleci.trigger_type@@ << pipeline.trigger_parameters.circleci.trigger_type >>
+            @@pipeline.trigger_parameters.circleci.event_time@@ << pipeline.trigger_parameters.circleci.event_time >>
+            @@pipeline.trigger_parameters.circleci.event_type@@ << pipeline.trigger_parameters.circleci.event_type >>
+            @@pipeline.trigger_parameters.circleci.actor_id@@ << pipeline.trigger_parameters.circleci.actor_id >>
+            @@pipeline.trigger_parameters.circleci.config_source_id@@ << pipeline.trigger_parameters.circleci.config_source_id >>
+            @@pipeline.trigger_parameters.circleci.event_action@@ << pipeline.trigger_parameters.circleci.event_action >>
+            @@pipeline.trigger_parameters.circleci.provider_actor_id@@ << pipeline.trigger_parameters.circleci.provider_actor_id >>
+            @@pipeline.trigger_parameters.circleci.provider_login@@ << pipeline.trigger_parameters.circleci.provider_login >>
+            @@pipeline.trigger_parameters.circleci.provider_name@@ << pipeline.trigger_parameters.circleci.provider_name >>
+            @@pipeline.trigger_parameters.circleci.trigger_id@@ << pipeline.trigger_parameters.circleci.trigger_id >>
+            @@pipeline.trigger_parameters.github_app.ref@@ << pipeline.trigger_parameters.github_app.ref >>
+            @@pipeline.trigger_parameters.github_app.checkout_sha@@ << pipeline.trigger_parameters.github_app.checkout_sha >>
+            @@pipeline.trigger_parameters.github_app.user_id@@ << pipeline.trigger_parameters.github_app.user_id >>
+            @@pipeline.trigger_parameters.github_app.user_name@@ << pipeline.trigger_parameters.github_app.user_name >>
+            @@pipeline.trigger_parameters.github_app.user_username@@ << pipeline.trigger_parameters.github_app.user_username >>
+            @@pipeline.trigger_parameters.github_app.user_avatar@@ << pipeline.trigger_parameters.github_app.user_avatar >>
+            @@pipeline.trigger_parameters.github_app.repo_name@@ << pipeline.trigger_parameters.github_app.repo_name >>
+            @@pipeline.trigger_parameters.github_app.repo_url@@ << pipeline.trigger_parameters.github_app.repo_url >>
+            @@pipeline.trigger_parameters.github_app.web_url@@ << pipeline.trigger_parameters.github_app.web_url >>
+            @@pipeline.trigger_parameters.github_app.commit_sha@@ << pipeline.trigger_parameters.github_app.commit_sha >>
+            @@pipeline.trigger_parameters.github_app.commit_title@@ << pipeline.trigger_parameters.github_app.commit_title >>
+            @@pipeline.trigger_parameters.github_app.commit_message@@ << pipeline.trigger_parameters.github_app.commit_message >>
+            @@pipeline.trigger_parameters.github_app.commit_timestamp@@ << pipeline.trigger_parameters.github_app.commit_timestamp >>
+            @@pipeline.trigger_parameters.github_app.commit_author_name@@ << pipeline.trigger_parameters.github_app.commit_author_name >>
+            @@pipeline.trigger_parameters.github_app.branch@@ << pipeline.trigger_parameters.github_app.branch >>
+            @@pipeline.trigger_parameters.github_app.action@@ << pipeline.trigger_parameters.github_app.action >>
+            @@pipeline.trigger_parameters.github_app.commit_author_email@@ << pipeline.trigger_parameters.github_app.commit_author_email >>
+            @@pipeline.trigger_parameters.github_app.default_branch@@ << pipeline.trigger_parameters.github_app.default_branch >>
+            @@pipeline.trigger_parameters.github_app.forced@@ << pipeline.trigger_parameters.github_app.forced >>
+            @@pipeline.trigger_parameters.github_app.full_ref@@ << pipeline.trigger_parameters.github_app.full_ref >>
+            @@pipeline.trigger_parameters.github_app.label_name@@ << pipeline.trigger_parameters.github_app.label_name >>
+            @@pipeline.trigger_parameters.github_app.owner@@ << pipeline.trigger_parameters.github_app.owner >>
+            @@pipeline.trigger_parameters.github_app.pull_request_draft@@ << pipeline.trigger_parameters.github_app.pull_request_draft >>
+            @@pipeline.trigger_parameters.github_app.pull_request_head_sha@@ << pipeline.trigger_parameters.github_app.pull_request_head_sha >>
+            @@pipeline.trigger_parameters.github_app.pull_request_merged@@ << pipeline.trigger_parameters.github_app.pull_request_merged >>
+            @@pipeline.trigger_parameters.github_app.repo_full_name@@ << pipeline.trigger_parameters.github_app.repo_full_name >>
+            @@pipeline.trigger_parameters.github_app.repo_id@@ << pipeline.trigger_parameters.github_app.repo_id >>
+            @@pipeline.trigger_parameters.github_app.tag@@ << pipeline.trigger_parameters.github_app.tag >>
+            @@pipeline.trigger_parameters.gitlab.type@@ << pipeline.trigger_parameters.gitlab.type >>
+            @@pipeline.trigger_parameters.gitlab.ref@@ << pipeline.trigger_parameters.gitlab.ref >>
+            @@pipeline.trigger_parameters.gitlab.checkout_sha@@ << pipeline.trigger_parameters.gitlab.checkout_sha >>
+            @@pipeline.trigger_parameters.gitlab.user_id@@ << pipeline.trigger_parameters.gitlab.user_id >>
+            @@pipeline.trigger_parameters.gitlab.user_name@@ << pipeline.trigger_parameters.gitlab.user_name >>
+            @@pipeline.trigger_parameters.gitlab.user_username@@ << pipeline.trigger_parameters.gitlab.user_username >>
+            @@pipeline.trigger_parameters.gitlab.user_avatar@@ << pipeline.trigger_parameters.gitlab.user_avatar >>
+            @@pipeline.trigger_parameters.gitlab.repo_name@@ << pipeline.trigger_parameters.gitlab.repo_name >>
+            @@pipeline.trigger_parameters.gitlab.repo_url@@ << pipeline.trigger_parameters.gitlab.repo_url >>
+            @@pipeline.trigger_parameters.gitlab.web_url@@ << pipeline.trigger_parameters.gitlab.web_url >>
+            @@pipeline.trigger_parameters.gitlab.commit_sha@@ << pipeline.trigger_parameters.gitlab.commit_sha >>
+            @@pipeline.trigger_parameters.gitlab.commit_title@@ << pipeline.trigger_parameters.gitlab.commit_title >>
+            @@pipeline.trigger_parameters.gitlab.commit_message@@ << pipeline.trigger_parameters.gitlab.commit_message >>
+            @@pipeline.trigger_parameters.gitlab.commit_timestamp@@ << pipeline.trigger_parameters.gitlab.commit_timestamp >>
+            @@pipeline.trigger_parameters.gitlab.commit_author_name@@ << pipeline.trigger_parameters.gitlab.commit_author_name >>
+            @@pipeline.trigger_parameters.gitlab.commit_author_email@@ << pipeline.trigger_parameters.gitlab.commit_author_email >>
+            @@pipeline.trigger_parameters.gitlab.branch@@ << pipeline.trigger_parameters.gitlab.branch >>
+            @@pipeline.trigger_parameters.gitlab.default_branch@@ << pipeline.trigger_parameters.gitlab.default_branch >>
+            @@pipeline.trigger_parameters.gitlab.x_gitlab_event_id@@ << pipeline.trigger_parameters.gitlab.x_gitlab_event_id >>
+            @@pipeline.trigger_parameters.gitlab.is_fork_merge_request@@ << pipeline.trigger_parameters.gitlab.is_fork_merge_request >>
+            @@pipeline.trigger_parameters.event.description@@ << pipeline.trigger_parameters.event.description >>
+            @@pipeline.trigger_parameters.event.title@@ << pipeline.trigger_parameters.event.title >>
+            @@pipeline.trigger_parameters.git.author_avatar_url@@ << pipeline.trigger_parameters.git.author_avatar_url >>
+            @@pipeline.trigger_parameters.git.author_login@@ << pipeline.trigger_parameters.git.author_login >>
+            @@pipeline.trigger_parameters.git.branch@@ << pipeline.trigger_parameters.git.branch >>
+            @@pipeline.trigger_parameters.git.checkout_sha@@ << pipeline.trigger_parameters.git.checkout_sha >>
+            @@pipeline.trigger_parameters.git.checkout_url@@ << pipeline.trigger_parameters.git.checkout_url >>
+            @@pipeline.trigger_parameters.git.commit_author_email@@ << pipeline.trigger_parameters.git.commit_author_email >>
+            @@pipeline.trigger_parameters.git.commit_author_name@@ << pipeline.trigger_parameters.git.commit_author_name >>
+            @@pipeline.trigger_parameters.git.commit_message@@ << pipeline.trigger_parameters.git.commit_message >>
+            @@pipeline.trigger_parameters.git.default_branch@@ << pipeline.trigger_parameters.git.default_branch >>
+            @@pipeline.trigger_parameters.git.ref@@ << pipeline.trigger_parameters.git.ref >>
+            @@pipeline.trigger_parameters.git.repo_name@@ << pipeline.trigger_parameters.git.repo_name >>
+            @@pipeline.trigger_parameters.git.repo_owner@@ << pipeline.trigger_parameters.git.repo_owner >>
+            @@pipeline.trigger_parameters.git.repo_url@@ << pipeline.trigger_parameters.git.repo_url >>
+            @@pipeline.trigger_parameters.git.tag@@ << pipeline.trigger_parameters.git.tag >>
+            @@pipeline.trigger_parameters.gitlab.action@@ << pipeline.trigger_parameters.gitlab.action >>
+            @@pipeline.trigger_parameters.gitlab.project_id@@ << pipeline.trigger_parameters.gitlab.project_id >>
+            @@pipeline.trigger_parameters.gitlab.tag@@ << pipeline.trigger_parameters.gitlab.tag >>
+            @@pipeline.vcs.event_type@@ << pipeline.vcs.event_type >>
+            @@pipeline.deploy.component_name@@ << pipeline.deploy.component_name >>
+            @@pipeline.deploy.environment_name@@ << pipeline.deploy.environment_name >>
+            @@pipeline.deploy.target_version@@ << pipeline.deploy.target_version >>
+            @@pipeline.deploy.current_version@@ << pipeline.deploy.current_version >>
+            @@pipeline.deploy.namespace@@ << pipeline.deploy.namespace >>
+            @@pipeline.deploy.reason@@ << pipeline.deploy.reason >>
+            @@pipeline.config_source@@ << pipeline.config_source >>
+            @@pipeline.event.circleci_actor_id@@ << pipeline.event.circleci_actor_id >>
+            @@pipeline.git.commit.author_avatar_url@@ << pipeline.git.commit.author_avatar_url >>
+            @@pipeline.git.ssh_checkout_url@@ << pipeline.git.ssh_checkout_url >>
+            @@pipeline.project.url@@ << pipeline.project.url >>
+            @@pipeline.trigger.name@@ << pipeline.trigger.name >>
+            @@pipeline.parameters.greeting@@ << pipeline.parameters.greeting >>
+            PV_EOF
+  print-scheduled:
     docker:
       - image: cimg/base:current
     steps:
       - run:
-          name: Send failure notification
-          command: echo "Deploy failed - sending notification..."
+          name: Print pipeline values
+          command: |
+            cat \<<'PV_EOF'
+            @@pipeline.id@@ << pipeline.id >>
+            @@pipeline.number@@ << pipeline.number >>
+            @@pipeline.definition.id@@ << pipeline.definition.id >>
+            @@pipeline.project.git_url@@ << pipeline.project.git_url >>
+            @@pipeline.project.type@@ << pipeline.project.type >>
+            @@pipeline.project.slug@@ << pipeline.project.slug >>
+            @@pipeline.name@@ << pipeline.name >>
+            @@pipeline.integration_source@@ << pipeline.integration_source >>
+            @@pipeline.git.tag@@ << pipeline.git.tag >>
+            @@pipeline.git.branch@@ << pipeline.git.branch >>
+            @@pipeline.git.branch.is_default@@ << pipeline.git.branch.is_default >>
+            @@pipeline.git.revision@@ << pipeline.git.revision >>
+            @@pipeline.git.repo_url@@ << pipeline.git.repo_url >>
+            @@pipeline.git.repo_owner@@ << pipeline.git.repo_owner >>
+            @@pipeline.git.repo_name@@ << pipeline.git.repo_name >>
+            @@pipeline.git.repo_id@@ << pipeline.git.repo_id >>
+            @@pipeline.git.commit.url@@ << pipeline.git.commit.url >>
+            @@pipeline.git.commit.subject@@ << pipeline.git.commit.subject >>
+            @@pipeline.git.commit.body@@ << pipeline.git.commit.body >>
+            @@pipeline.git.commit.author_name@@ << pipeline.git.commit.author_name >>
+            @@pipeline.git.commit.author_email@@ << pipeline.git.commit.author_email >>
+            @@pipeline.git.commit.author_login@@ << pipeline.git.commit.author_login >>
+            @@pipeline.git.commit.author_provider_id@@ << pipeline.git.commit.author_provider_id >>
+            @@pipeline.git.commit.author_date@@ << pipeline.git.commit.author_date >>
+            @@pipeline.git.commit.committer_name@@ << pipeline.git.commit.committer_name >>
+            @@pipeline.git.commit.committer_email@@ << pipeline.git.commit.committer_email >>
+            @@pipeline.git.commit.committer_login@@ << pipeline.git.commit.committer_login >>
+            @@pipeline.git.commit.committer_provider_id@@ << pipeline.git.commit.committer_provider_id >>
+            @@pipeline.git.commit.committer_date@@ << pipeline.git.commit.committer_date >>
+            @@pipeline.git.base_revision@@ << pipeline.git.base_revision >>
+            @@pipeline.vcs.origin_repository_id@@ << pipeline.vcs.origin_repository_id >>
+            @@pipeline.vcs.origin_repository_url@@ << pipeline.vcs.origin_repository_url >>
+            @@pipeline.vcs.repository_url@@ << pipeline.vcs.repository_url >>
+            @@pipeline.vcs.revision@@ << pipeline.vcs.revision >>
+            @@pipeline.vcs.target_repository_id@@ << pipeline.vcs.target_repository_id >>
+            @@pipeline.vcs.target_repository_url@@ << pipeline.vcs.target_repository_url >>
+            @@pipeline.vcs.type@@ << pipeline.vcs.type >>
+            @@pipeline.config.repository.name@@ << pipeline.config.repository.name >>
+            @@pipeline.config.repository.url@@ << pipeline.config.repository.url >>
+            @@pipeline.config.file_path@@ << pipeline.config.file_path >>
+            @@pipeline.config.ref@@ << pipeline.config.ref >>
+            @@pipeline.config.sha@@ << pipeline.config.sha >>
+            @@pipeline.config.file_type@@ << pipeline.config.file_type >>
+            @@pipeline.trigger.received_at@@ << pipeline.trigger.received_at >>
+            @@pipeline.trigger.id@@ << pipeline.trigger.id >>
+            @@pipeline.trigger.type@@ << pipeline.trigger.type >>
+            @@pipeline.trigger_source@@ << pipeline.trigger_source >>
+            @@pipeline.schedule.name@@ << pipeline.schedule.name >>
+            @@pipeline.schedule.id@@ << pipeline.schedule.id >>
+            @@pipeline.event.name@@ << pipeline.event.name >>
+            @@pipeline.event.action@@ << pipeline.event.action >>
+            @@pipeline.event.pull_request.base.ref@@ << pipeline.event.pull_request.base.ref >>
+            @@pipeline.event.context.stack.position@@ << pipeline.event.context.stack.position >>
+            @@pipeline.event.context.stack.size@@ << pipeline.event.context.stack.size >>
+            @@pipeline.event.context.stack.base.ref@@ << pipeline.event.context.stack.base.ref >>
+            @@pipeline.event.provider_actor_id@@ << pipeline.event.provider_actor_id >>
+            @@pipeline.event.provider_login@@ << pipeline.event.provider_login >>
+            @@pipeline.event.github.after@@ << pipeline.event.github.after >>
+            @@pipeline.event.github.head_commit.url@@ << pipeline.event.github.head_commit.url >>
+            @@pipeline.event.github.ref@@ << pipeline.event.github.ref >>
+            @@pipeline.event.context.github.pr_url@@ << pipeline.event.context.github.pr_url >>
+            @@pipeline.event.context.github.sha@@ << pipeline.event.context.github.sha >>
+            @@pipeline.event.github.pull_request.base.ref@@ << pipeline.event.github.pull_request.base.ref >>
+            @@pipeline.event.github.pull_request.base.sha@@ << pipeline.event.github.pull_request.base.sha >>
+            @@pipeline.event.github.pull_request.head.ref@@ << pipeline.event.github.pull_request.head.ref >>
+            @@pipeline.event.github.pull_request.head.sha@@ << pipeline.event.github.pull_request.head.sha >>
+            @@pipeline.event.github.pull_request.draft@@ << pipeline.event.github.pull_request.draft >>
+            @@pipeline.event.github.pull_request.title@@ << pipeline.event.github.pull_request.title >>
+            @@pipeline.event.github.pull_request.number@@ << pipeline.event.github.pull_request.number >>
+            @@pipeline.event.github.pull_request.merged@@ << pipeline.event.github.pull_request.merged >>
+            @@pipeline.event.github.pull_request.url@@ << pipeline.event.github.pull_request.url >>
+            @@pipeline.event.github.label.name@@ << pipeline.event.github.label.name >>
+            @@pipeline.event.github.comment.body@@ << pipeline.event.github.comment.body >>
+            @@pipeline.event.github.sender.type@@ << pipeline.event.github.sender.type >>
+            @@pipeline.event.github.sender.avatar_url@@ << pipeline.event.github.sender.avatar_url >>
+            @@pipeline.event.github.sender.login@@ << pipeline.event.github.sender.login >>
+            @@pipeline.event.github.repository.name@@ << pipeline.event.github.repository.name >>
+            @@pipeline.event.github.repository.owner.login@@ << pipeline.event.github.repository.owner.login >>
+            @@pipeline.event.github.repository.url@@ << pipeline.event.github.repository.url >>
+            @@pipeline.trigger_parameters.webhook.body@@ << pipeline.trigger_parameters.webhook.body >>
+            @@pipeline.trigger_parameters.circleci.trigger_type@@ << pipeline.trigger_parameters.circleci.trigger_type >>
+            @@pipeline.trigger_parameters.circleci.event_time@@ << pipeline.trigger_parameters.circleci.event_time >>
+            @@pipeline.trigger_parameters.circleci.event_type@@ << pipeline.trigger_parameters.circleci.event_type >>
+            @@pipeline.trigger_parameters.circleci.actor_id@@ << pipeline.trigger_parameters.circleci.actor_id >>
+            @@pipeline.trigger_parameters.circleci.config_source_id@@ << pipeline.trigger_parameters.circleci.config_source_id >>
+            @@pipeline.trigger_parameters.circleci.event_action@@ << pipeline.trigger_parameters.circleci.event_action >>
+            @@pipeline.trigger_parameters.circleci.provider_actor_id@@ << pipeline.trigger_parameters.circleci.provider_actor_id >>
+            @@pipeline.trigger_parameters.circleci.provider_login@@ << pipeline.trigger_parameters.circleci.provider_login >>
+            @@pipeline.trigger_parameters.circleci.provider_name@@ << pipeline.trigger_parameters.circleci.provider_name >>
+            @@pipeline.trigger_parameters.circleci.trigger_id@@ << pipeline.trigger_parameters.circleci.trigger_id >>
+            @@pipeline.trigger_parameters.github_app.ref@@ << pipeline.trigger_parameters.github_app.ref >>
+            @@pipeline.trigger_parameters.github_app.checkout_sha@@ << pipeline.trigger_parameters.github_app.checkout_sha >>
+            @@pipeline.trigger_parameters.github_app.user_id@@ << pipeline.trigger_parameters.github_app.user_id >>
+            @@pipeline.trigger_parameters.github_app.user_name@@ << pipeline.trigger_parameters.github_app.user_name >>
+            @@pipeline.trigger_parameters.github_app.user_username@@ << pipeline.trigger_parameters.github_app.user_username >>
+            @@pipeline.trigger_parameters.github_app.user_avatar@@ << pipeline.trigger_parameters.github_app.user_avatar >>
+            @@pipeline.trigger_parameters.github_app.repo_name@@ << pipeline.trigger_parameters.github_app.repo_name >>
+            @@pipeline.trigger_parameters.github_app.repo_url@@ << pipeline.trigger_parameters.github_app.repo_url >>
+            @@pipeline.trigger_parameters.github_app.web_url@@ << pipeline.trigger_parameters.github_app.web_url >>
+            @@pipeline.trigger_parameters.github_app.commit_sha@@ << pipeline.trigger_parameters.github_app.commit_sha >>
+            @@pipeline.trigger_parameters.github_app.commit_title@@ << pipeline.trigger_parameters.github_app.commit_title >>
+            @@pipeline.trigger_parameters.github_app.commit_message@@ << pipeline.trigger_parameters.github_app.commit_message >>
+            @@pipeline.trigger_parameters.github_app.commit_timestamp@@ << pipeline.trigger_parameters.github_app.commit_timestamp >>
+            @@pipeline.trigger_parameters.github_app.commit_author_name@@ << pipeline.trigger_parameters.github_app.commit_author_name >>
+            @@pipeline.trigger_parameters.github_app.branch@@ << pipeline.trigger_parameters.github_app.branch >>
+            @@pipeline.trigger_parameters.github_app.action@@ << pipeline.trigger_parameters.github_app.action >>
+            @@pipeline.trigger_parameters.github_app.commit_author_email@@ << pipeline.trigger_parameters.github_app.commit_author_email >>
+            @@pipeline.trigger_parameters.github_app.default_branch@@ << pipeline.trigger_parameters.github_app.default_branch >>
+            @@pipeline.trigger_parameters.github_app.forced@@ << pipeline.trigger_parameters.github_app.forced >>
+            @@pipeline.trigger_parameters.github_app.full_ref@@ << pipeline.trigger_parameters.github_app.full_ref >>
+            @@pipeline.trigger_parameters.github_app.label_name@@ << pipeline.trigger_parameters.github_app.label_name >>
+            @@pipeline.trigger_parameters.github_app.owner@@ << pipeline.trigger_parameters.github_app.owner >>
+            @@pipeline.trigger_parameters.github_app.pull_request_draft@@ << pipeline.trigger_parameters.github_app.pull_request_draft >>
+            @@pipeline.trigger_parameters.github_app.pull_request_head_sha@@ << pipeline.trigger_parameters.github_app.pull_request_head_sha >>
+            @@pipeline.trigger_parameters.github_app.pull_request_merged@@ << pipeline.trigger_parameters.github_app.pull_request_merged >>
+            @@pipeline.trigger_parameters.github_app.repo_full_name@@ << pipeline.trigger_parameters.github_app.repo_full_name >>
+            @@pipeline.trigger_parameters.github_app.repo_id@@ << pipeline.trigger_parameters.github_app.repo_id >>
+            @@pipeline.trigger_parameters.github_app.tag@@ << pipeline.trigger_parameters.github_app.tag >>
+            @@pipeline.trigger_parameters.gitlab.type@@ << pipeline.trigger_parameters.gitlab.type >>
+            @@pipeline.trigger_parameters.gitlab.ref@@ << pipeline.trigger_parameters.gitlab.ref >>
+            @@pipeline.trigger_parameters.gitlab.checkout_sha@@ << pipeline.trigger_parameters.gitlab.checkout_sha >>
+            @@pipeline.trigger_parameters.gitlab.user_id@@ << pipeline.trigger_parameters.gitlab.user_id >>
+            @@pipeline.trigger_parameters.gitlab.user_name@@ << pipeline.trigger_parameters.gitlab.user_name >>
+            @@pipeline.trigger_parameters.gitlab.user_username@@ << pipeline.trigger_parameters.gitlab.user_username >>
+            @@pipeline.trigger_parameters.gitlab.user_avatar@@ << pipeline.trigger_parameters.gitlab.user_avatar >>
+            @@pipeline.trigger_parameters.gitlab.repo_name@@ << pipeline.trigger_parameters.gitlab.repo_name >>
+            @@pipeline.trigger_parameters.gitlab.repo_url@@ << pipeline.trigger_parameters.gitlab.repo_url >>
+            @@pipeline.trigger_parameters.gitlab.web_url@@ << pipeline.trigger_parameters.gitlab.web_url >>
+            @@pipeline.trigger_parameters.gitlab.commit_sha@@ << pipeline.trigger_parameters.gitlab.commit_sha >>
+            @@pipeline.trigger_parameters.gitlab.commit_title@@ << pipeline.trigger_parameters.gitlab.commit_title >>
+            @@pipeline.trigger_parameters.gitlab.commit_message@@ << pipeline.trigger_parameters.gitlab.commit_message >>
+            @@pipeline.trigger_parameters.gitlab.commit_timestamp@@ << pipeline.trigger_parameters.gitlab.commit_timestamp >>
+            @@pipeline.trigger_parameters.gitlab.commit_author_name@@ << pipeline.trigger_parameters.gitlab.commit_author_name >>
+            @@pipeline.trigger_parameters.gitlab.commit_author_email@@ << pipeline.trigger_parameters.gitlab.commit_author_email >>
+            @@pipeline.trigger_parameters.gitlab.branch@@ << pipeline.trigger_parameters.gitlab.branch >>
+            @@pipeline.trigger_parameters.gitlab.default_branch@@ << pipeline.trigger_parameters.gitlab.default_branch >>
+            @@pipeline.trigger_parameters.gitlab.x_gitlab_event_id@@ << pipeline.trigger_parameters.gitlab.x_gitlab_event_id >>
+            @@pipeline.trigger_parameters.gitlab.is_fork_merge_request@@ << pipeline.trigger_parameters.gitlab.is_fork_merge_request >>
+            @@pipeline.trigger_parameters.event.description@@ << pipeline.trigger_parameters.event.description >>
+            @@pipeline.trigger_parameters.event.title@@ << pipeline.trigger_parameters.event.title >>
+            @@pipeline.trigger_parameters.git.author_avatar_url@@ << pipeline.trigger_parameters.git.author_avatar_url >>
+            @@pipeline.trigger_parameters.git.author_login@@ << pipeline.trigger_parameters.git.author_login >>
+            @@pipeline.trigger_parameters.git.branch@@ << pipeline.trigger_parameters.git.branch >>
+            @@pipeline.trigger_parameters.git.checkout_sha@@ << pipeline.trigger_parameters.git.checkout_sha >>
+            @@pipeline.trigger_parameters.git.checkout_url@@ << pipeline.trigger_parameters.git.checkout_url >>
+            @@pipeline.trigger_parameters.git.commit_author_email@@ << pipeline.trigger_parameters.git.commit_author_email >>
+            @@pipeline.trigger_parameters.git.commit_author_name@@ << pipeline.trigger_parameters.git.commit_author_name >>
+            @@pipeline.trigger_parameters.git.commit_message@@ << pipeline.trigger_parameters.git.commit_message >>
+            @@pipeline.trigger_parameters.git.default_branch@@ << pipeline.trigger_parameters.git.default_branch >>
+            @@pipeline.trigger_parameters.git.ref@@ << pipeline.trigger_parameters.git.ref >>
+            @@pipeline.trigger_parameters.git.repo_name@@ << pipeline.trigger_parameters.git.repo_name >>
+            @@pipeline.trigger_parameters.git.repo_owner@@ << pipeline.trigger_parameters.git.repo_owner >>
+            @@pipeline.trigger_parameters.git.repo_url@@ << pipeline.trigger_parameters.git.repo_url >>
+            @@pipeline.trigger_parameters.git.tag@@ << pipeline.trigger_parameters.git.tag >>
+            @@pipeline.trigger_parameters.gitlab.action@@ << pipeline.trigger_parameters.gitlab.action >>
+            @@pipeline.trigger_parameters.gitlab.project_id@@ << pipeline.trigger_parameters.gitlab.project_id >>
+            @@pipeline.trigger_parameters.gitlab.tag@@ << pipeline.trigger_parameters.gitlab.tag >>
+            @@pipeline.vcs.event_type@@ << pipeline.vcs.event_type >>
+            @@pipeline.deploy.component_name@@ << pipeline.deploy.component_name >>
+            @@pipeline.deploy.environment_name@@ << pipeline.deploy.environment_name >>
+            @@pipeline.deploy.target_version@@ << pipeline.deploy.target_version >>
+            @@pipeline.deploy.current_version@@ << pipeline.deploy.current_version >>
+            @@pipeline.deploy.namespace@@ << pipeline.deploy.namespace >>
+            @@pipeline.deploy.reason@@ << pipeline.deploy.reason >>
+            @@pipeline.config_source@@ << pipeline.config_source >>
+            @@pipeline.event.circleci_actor_id@@ << pipeline.event.circleci_actor_id >>
+            @@pipeline.git.commit.author_avatar_url@@ << pipeline.git.commit.author_avatar_url >>
+            @@pipeline.git.ssh_checkout_url@@ << pipeline.git.ssh_checkout_url >>
+            @@pipeline.project.url@@ << pipeline.project.url >>
+            @@pipeline.trigger.name@@ << pipeline.trigger.name >>
+            PV_EOF
 
 workflows:
-  # This workflow runs on every commit
-  build_and_test:
+  pipeline-values:
     jobs:
-      - build
-      - lint:
-          requires:
-            - build
-      - test:
-          requires:
-            - build
-
-  # This workflow only runs when the parameter is true
-  deploy:
-    when: << pipeline.parameters.run_deploy_workflow >>
-    jobs:
-      - build
-      - test:
-          requires:
-            - build
-      - hold:
-          type: approval
-          requires:
-            - test
-      - deploy:
-          requires:
-            - hold
-      - cleanup:
-          requires:
-            - deploy: terminal
-      - notify-failure:
-          requires:
-            - deploy:
-              - failed
-              - canceled
+      - print-values:
+          filters:
+            tags:
+              only: /.*/
